@@ -14,6 +14,12 @@ We would love to accept your contributions to Maker.js. Before you consider maki
 * Commit changes in your own repo.
 * Make a pull request.
 
+### Dependency management
+
+This repository uses npm workspaces with a single `package-lock.json` at the repository root. Run `npm ci` from the root to install dependencies and `npm test` to build, test, and generate documentation.
+
+For dependency updates, run `npm install <package>@<version> --workspace <workspace-name>` from the root and commit the affected package manifest and root lockfile together. Do not add lockfiles inside workspace directories.
+
 ### Legal
 You will need to complete a Contributor License Agreement (CLA). Briefly, this agreement testifies that you are granting us permission to use the submitted change according to the terms of the project's license, and that the work being submitted is under appropriate copyright.
 
