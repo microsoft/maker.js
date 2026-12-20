@@ -111,6 +111,7 @@ namespace MakerJs.model {
 
         var first = true;
         var lastFarPoint = combineOptions.farPoint;
+        var suppliedFarPoint = combineOptions.farPoint;
 
         var walkOptions: IWalkOptions = {
             onPath: function (walkedPath: IWalkPath) {
@@ -133,7 +134,7 @@ namespace MakerJs.model {
                         combineOptions.measureA.modelsMeasured = false;
 
                         lastFarPoint = combineOptions.farPoint;
-                        delete combineOptions.farPoint;
+                        if (!suppliedFarPoint) delete combineOptions.farPoint;
                         delete combineOptions.measureB;
                     }
 
@@ -185,7 +186,7 @@ namespace MakerJs.model {
 
                         lastFarPoint = combineOptions.farPoint;
 
-                        delete combineOptions.farPoint;
+                        if (!suppliedFarPoint) delete combineOptions.farPoint;
                         delete combineOptions.measureB;
 
                         //replace the rounded path with the straightened model
@@ -265,7 +266,7 @@ namespace MakerJs.model {
                 var wp = c.links[0].walkedPath;
 
                 //see if it is inside the original model
-                var isInside = measure.isPointInsideModel(point.middle(wp.pathContext), closed, wp.offset);
+                var isInside = measure.isPointInsideModel(point.add(point.middle(wp.pathContext), wp.offset), closed, { farPoint: options.farPoint });
 
                 //save the ones we want
                 if (inside && isInside || !inside && !isInside) {
