@@ -12,6 +12,47 @@ function textFunction(fontName, distance, chainCount) {
 
 describe('Expand', function () {
 
+    it('should use the supplied far point for every union, including straightened caps', function () {
+        var originalCombine = makerjs.model.combine;
+        try {
+            [0, 1, 2].forEach(function (joints) {
+                var farPoint = [1234.1234, 2143.56789];
+                var options = { farPoint: farPoint };
+                var unions = 0;
+                makerjs.model.combine = function () {
+                    unions++;
+                    assert.strictEqual(arguments[6].farPoint, farPoint);
+                    return originalCombine.apply(this, arguments);
+                };
+
+                var expansion = makerjs.model.expandPaths(new makerjs.models.Rectangle(10, 10), 2, joints, options);
+                assert(joints ? unions > 3 : unions === 3);
+                assert.strictEqual(options.farPoint, farPoint);
+                assert.equal(makerjs.model.findChains(expansion).length, 2);
+            });
+        } finally {
+            makerjs.model.combine = originalCombine;
+        }
+    });
+
+    it('should recalculate automatically generated far points between unions', function () {
+        var originalCombine = makerjs.model.combine;
+        var unions = 0;
+        try {
+            makerjs.model.combine = function () {
+                unions++;
+                assert.strictEqual(arguments[6].farPoint, undefined);
+                return originalCombine.apply(this, arguments);
+            };
+            var options = {};
+            makerjs.model.expandPaths(new makerjs.models.Rectangle(10, 10), 2, 1, options);
+            assert(unions > 3);
+            assert(makerjs.isPoint(options.farPoint));
+        } finally {
+            makerjs.model.combine = originalCombine;
+        }
+    });
+
     it('should expand a line', function () {
         var line = new makerjs.paths.Line([10, 10], [50, 50]);
         var lineExpansion = makerjs.path.expand(line, 10);
